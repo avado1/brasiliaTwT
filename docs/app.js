@@ -1,12 +1,8 @@
 /**
- * BrasiliaTwT — Progress Tracker (Punk Edition)
- * Busca issues do GitHub e renderiza progresso por categoria
- * Sem build, sem dependências, vanilla JS
+ * BRASILIA TWT — GLITCH ZINE TRACKER
+ * Vanilla JS, no build, no deps
  */
 
-// ==========================================================================
-// Configuração
-// ==========================================================================
 const CONFIG = {
   owner: 'hypexxbr',
   repo: 'brasiliaTwT',
@@ -14,267 +10,147 @@ const CONFIG = {
   apiBase: 'https://api.github.com'
 };
 
-// Mapeamento: label da categoria -> { id, título, cor (token CSS), ícone SVG }
-const CATEGORIES = {
-  'categoria:visual': {
-    id: 'visual',
-    title: 'Requisitos Visuais',
-    // Usa --accent-deep (#4928C2) — Deep purple
-    accent: 'var(--accent-deep)',
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="0"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>`
-  },
-  'categoria:estrategia': {
-    id: 'estrategia',
-    title: 'Estratégia',
-    // Usa --accent (#BF40FA) — Shock magenta
-    accent: 'var(--accent)',
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`
-  },
-  'categoria:tech': {
-    id: 'tech',
-    title: 'Tecnologia',
-    // Usa --accent-darker (#5B2A62) — Darker purple
-    accent: 'var(--accent-darker)',
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="0"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M2 9h20"/><path d="M2 15h20"/></svg>`
-  },
-  'categoria:juridico': {
-    id: 'juridico',
-    title: 'Jurídico & Ética',
-    // Usa --border-bright (--accent) — Shock magenta para alerta
-    accent: 'var(--border-bright)',
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
-  }
+const CATS = {
+  'categoria:visual': { id: 'visual', title: 'VISUAL', accent: 'var(--accent-deep)' },
+  'categoria:estrategia': { id: 'estrategia', title: 'ESTRATEGIA', accent: 'var(--accent)' },
+  'categoria:tech': { id: 'tech', title: 'TECH', accent: 'var(--accent-darker)' },
+  'categoria:juridico': { id: 'juridico', title: 'JURIDICO', accent: 'var(--warn)' }
 };
 
-// Ordem de exibição
-const CATEGORY_ORDER = ['categoria:visual', 'categoria:estrategia', 'categoria:tech', 'categoria:juridico'];
+const ORDER = ['categoria:visual', 'categoria:estrategia', 'categoria:tech', 'categoria:juridico'];
 
-// ==========================================================================
-// Estado
-// ==========================================================================
-let allIssues = [];
-let lastUpdated = null;
+let issues = [];
+let lastSync = null;
 
-// ==========================================================================
-// Utilitários
-// ==========================================================================
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
-function formatDate(dateStr) {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+function fmtDate(d) {
+  const dt = new Date(d);
+  return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-function formatRelativeTime(dateStr) {
-  const d = new Date(dateStr);
-  const now = new Date();
-  const diffMs = now - d;
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 1) return 'agora';
-  if (diffMins < 60) return `${diffMins}min`;
-  if (diffHours < 24) return `${diffHours}h`;
-  if (diffDays < 7) return `${diffDays}d`;
-  return formatDate(dateStr);
+function fmtRel(d) {
+  const diff = Date.now() - new Date(d).getTime();
+  const m = Math.floor(diff / 60000);
+  const h = Math.floor(diff / 3600000);
+  const d_ = Math.floor(diff / 86400000);
+  if (m < 1) return 'agora';
+  if (m < 60) return `${m}min`;
+  if (h < 24) return `${h}h`;
+  if (d_ < 7) return `${d_}d`;
+  return fmtDate(d);
 }
 
-function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' })[c]);
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
 }
 
-// ==========================================================================
-// Fetch GitHub Issues
-// ==========================================================================
-async function fetchAllIssues() {
+async function fetchIssues() {
   const url = `${CONFIG.apiBase}/repos/${CONFIG.owner}/${CONFIG.repo}/issues?state=all&per_page=${CONFIG.perPage}&sort=created&direction=asc`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/vnd.github.v3+json' }
-  });
-
+  const res = await fetch(url, { headers: { Accept: 'application/vnd.github.v3+json' } });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(`GitHub API ${res.status}: ${err.message || 'Erro desconhecido'}`);
+    const e = await res.json().catch(() => ({}));
+    throw new Error(`GitHub API ${res.status}: ${e.message || 'Erro'}`);
   }
-
   const data = await res.json();
-  return data.filter(item => !item.pull_request && item.labels.some(l => CATEGORIES[l.name]));
+  return data.filter(i => !i.pull_request && i.labels.some(l => CATS[l.name]));
 }
 
-// ==========================================================================
-// Render — Overview Cards (Brutalist)
-// ==========================================================================
 function renderOverview() {
-  const grid = $('#categories-grid');
-  if (!grid) return;
-
-  const cardsHtml = CATEGORY_ORDER.map(catKey => {
-    const cat = CATEGORIES[catKey];
-    const catIssues = allIssues.filter(issue => issue.labels.some(l => l.name === catKey));
+  ORDER.forEach(key => {
+    const cat = CATS[key];
+    const catIssues = issues.filter(i => i.labels.some(l => l.name === key));
     const total = catIssues.length;
     const done = catIssues.filter(i => i.state === 'closed').length;
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-    // Passa a cor via CSS custom property --card-accent
-    const style = `--card-accent: ${cat.accent};`;
-
-    return `
-      <article class="category-card" style="${style}" data-category="${cat.id}">
-        <header class="category-card-header">
-          <span class="category-card-tag">${cat.title.toUpperCase()}</span>
-          <h3 class="category-card-title">${escapeHtml(cat.title)}</h3>
-        </header>
-        <div class="category-card-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${cat.title}: ${pct}% concluído">
-          <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
-          <span class="progress-text">${pct}%</span>
-        </div>
-        <p class="category-card-meta">${done} de ${total} — <time datetime="${new Date().toISOString().split('T')[0]}">${formatRelativeTime(lastUpdated || new Date().toISOString())}</time></p>
-        <a href="#${cat.id}" class="category-card-link">
-          Ver detalhes
-          <svg class="card__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-        </a>
-      </article>
-    `;
-  }).join('');
-
-  grid.innerHTML = cardsHtml;
-  animateProgressBars();
+    const el = $(`#count-${cat.id}`);
+    if (el) el.textContent = total;
+    const countEl = $(`#${cat.id}-count`);
+    if (countEl) countEl.textContent = `${done}/${total}`;
+  });
 }
 
-function animateProgressBars() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const fill = entry.target.querySelector('.progress-fill');
-        if (fill) {
-          const width = fill.style.width;
-          fill.style.width = '0%';
-          requestAnimationFrame(() => { fill.style.width = width; });
-        }
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
+function renderCat(key) {
+  const cat = CATS[key];
+  const wrap = $(`#issues-${cat.id}`);
+  if (!wrap) return;
 
-  $$('.category-card').forEach(card => observer.observe(card));
-}
+  const catIssues = issues.filter(i => i.labels.some(l => l.name === key));
 
-// ==========================================================================
-// Render — Issues por categoria (Linha Brutal)
-// ==========================================================================
-function renderCategoryIssues(categoryKey) {
-  const cat = CATEGORIES[categoryKey];
-  const container = $(`#issues-${cat.id}`);
-  if (!container) return;
-
-  const catIssues = allIssues.filter(issue => issue.labels.some(l => l.name === categoryKey));
-
-  if (catIssues.length === 0) {
-    container.innerHTML = '<div class="empty-state">Nenhuma issue nesta categoria ainda.</div>';
+  if (!catIssues.length) {
+    wrap.innerHTML = '<div class="empty-state glitch mono" data-t="VAZIO">NENHUMA ISSUE</div>';
     return;
   }
 
-  const html = catIssues.map(issue => {
-    const stateClass = issue.state === 'closed' ? 'closed' : 'open';
-    const stateLabel = issue.state === 'closed' ? 'FECHADO' : 'ABERTO';
-    const labelsHtml = issue.labels
-      .filter(l => l.name !== categoryKey)
-      .map(l => `<span class="issue-label" style="border-color: #${l.color}; color: #${l.color}">${escapeHtml(l.name).toUpperCase()}</span>`)
+  wrap.innerHTML = catIssues.map(issue => {
+    const state = issue.state === 'closed' ? 'closed' : 'open';
+    const stateLabel = state === 'closed' ? 'FECHADO' : 'ABERTO';
+    const labels = issue.labels
+      .filter(l => l.name !== key)
+      .map(l => `<span class="issue-label" style="border-color:#${l.color};color:#${l.color}">${esc(l.name).toUpperCase()}</span>`)
       .join('');
-
     const assignees = issue.assignees?.map(a => a.login).join(', ') || '—';
-    const updated = formatRelativeTime(issue.updated_at);
+    const updated = fmtRel(issue.updated_at);
 
     return `
-      <article class="issue-item" style="--issue-accent: ${cat.accent};" data-number="${issue.number}">
+      <article class="issue-item" style="--cat-accent: ${cat.accent};" data-num="${issue.number}">
         <header class="issue-item-header">
-          <h4 class="issue-item-title"><a href="${issue.html_url}" target="_blank" rel="noopener">#${issue.number} — ${escapeHtml(issue.title)}</a></h4>
-          <span class="issue-item-state issue-item-state--${stateClass}">${stateLabel}</span>
+          <h3 class="issue-item-title"><a href="${issue.html_url}" target="_blank" rel="noopener">#${issue.number} — ${esc(issue.title)}</a></h3>
+          <span class="issue-state ${state}">${stateLabel}</span>
         </header>
-        <dl class="issue-item-meta">
-          <dt class="visually-hidden">Atualizado</dt>
-          <dd><time datetime="${issue.updated_at}">${updated}</time></dd>
-          <dt class="visually-hidden">Responsável</dt>
-          <dd>${escapeHtml(assignees)}</dd>
-        </dl>
-        ${labelsHtml ? `<ul class="issue-item-labels">${labelsHtml}</ul>` : ''}
+        <div class="issue-meta">
+          <time datetime="${issue.updated_at}">${updated}</time>
+          <span class="sep">|</span>
+          <span>${esc(assignees)}</span>
+        </div>
+        ${labels ? `<div class="issue-labels">${labels}</div>` : ''}
       </article>
     `;
   }).join('');
-
-  container.innerHTML = html;
 }
 
-function renderAllCategories() {
-  CATEGORY_ORDER.forEach(key => renderCategoryIssues(key));
+function renderAll() {
+  ORDER.forEach(renderCat);
 }
 
-// ==========================================================================
-// Atualizar timestamp no header
-// ==========================================================================
-function updateLastUpdated() {
-  const el = $('#last-updated');
-  if (!el || !lastUpdated) return;
-  el.innerHTML = `Última sync: <strong>${formatRelativeTime(lastUpdated)}</strong> (${formatDate(lastUpdated)})`;
+function updateStatus() {
+  const st = $('#status');
+  const sy = $('#sync');
+  if (st) st.textContent = 'ONLINE';
+  if (sy) sy.textContent = lastSync ? fmtRel(lastSync) : '—';
 }
 
-// ==========================================================================
-// Commit hash no footer
-// ==========================================================================
-function setCommitHash() {
-  const el = $('#commit-hash');
-  if (!el) return;
-  const meta = document.querySelector('meta[name="commit-hash"]');
-  el.textContent = meta ? meta.content : '—';
-}
-
-// ==========================================================================
-// Error handling UI
-// ==========================================================================
-function showError(message) {
-  $$('.issues-list').forEach(c => c.innerHTML = `<div class="error-state">${escapeHtml(message)}</div>`);
-  $('#categories-grid').innerHTML = `<div class="error-state" style="grid-column: 1/-1; text-align:center; padding:${CONFIG.space || '2rem'}">${escapeHtml(message)}</div>`;
-  const heroMeta = $('#last-updated');
-  if (heroMeta) heroMeta.innerHTML = `<span style="color: var(--accent)">${escapeHtml(message)}</span>`;
-}
-
-// ==========================================================================
-// Init
-// ==========================================================================
 async function init() {
+  $$('.issues').forEach(w => w.innerHTML = '<div class="loading glitch mono" data-t="CARREGANDO">CARREGANDO</div>');
+
   try {
-    $$('.issues-list').forEach(c => c.innerHTML = '<div class="loading-state">Carregando do GitHub...</div>');
-
-    allIssues = await fetchAllIssues();
-    lastUpdated = new Date().toISOString();
-
+    issues = await fetchIssues();
+    lastSync = new Date().toISOString();
     renderOverview();
-    renderAllCategories();
-    updateLastUpdated();
-    setCommitHash();
-
-    // Auto-refresh a cada 5 min
-    setInterval(async () => {
-      try {
-        const fresh = await fetchAllIssues();
-        if (fresh.length !== allIssues.length || fresh.some((f, i) => f.state !== allIssues[i]?.state || f.title !== allIssues[i]?.title)) {
-          allIssues = fresh;
-          lastUpdated = new Date().toISOString();
-          renderOverview();
-          renderAllCategories();
-          updateLastUpdated();
-        }
-      } catch (e) {
-        console.warn('Auto-refresh falhou:', e);
-      }
-    }, 5 * 60 * 1000);
-
-  } catch (err) {
-    console.error('Erro ao carregar:', err);
-    showError(`Falha ao carregar do GitHub: ${err.message}. Repo público? Token configurado?`);
+    renderAll();
+    updateStatus();
+  } catch (e) {
+    console.error(e);
+    $$('.issues').forEach(w => w.innerHTML = `<div class="error-state glitch mono" data-t="ERRO">FALHA: ${esc(e.message)}</div>`);
+    const st = $('#status');
+    if (st) st.textContent = 'ERRO';
   }
+
+  setInterval(async () => {
+    try {
+      const fresh = await fetchIssues();
+      const changed = fresh.length !== issues.length || fresh.some((f, i) => f.state !== issues[i]?.state || f.title !== issues[i]?.title);
+      if (changed) {
+        issues = fresh;
+        lastSync = new Date().toISOString();
+        renderOverview();
+        renderAll();
+        updateStatus();
+      }
+    } catch (e) {
+      console.warn('refresh failed', e);
+    }
+  }, 5 * 60 * 1000);
 }
 
 if (document.readyState === 'loading') {
@@ -283,4 +159,4 @@ if (document.readyState === 'loading') {
   init();
 }
 
-window.BrasiliaTwT = { allIssues: () => allIssues, refresh: init };
+window.BrasiliaTwT = { refresh: init, getIssues: () => issues };

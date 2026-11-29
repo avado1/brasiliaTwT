@@ -3,120 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrasiliaTwT — Progresso do Projeto</title>
-  <meta name="description" content="Acompanhamento transparente dos objetivos do BrasiliaTwT — Punk Edition">
+  <title>BRASILIA TWT</title>
+  <meta name="description" content="BRASILIA TWT — FEITO NA RAÇA. ZERO BUDGET. DIY OR DIE.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Punk Font Stack: Space Grotesk (display), Anton (mega), JetBrains Mono (mono), DM Sans (ui fallback) -->
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="header-row">
-        <div class="brand">
-          <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="28" height="28" rx="0" stroke="currentColor" stroke-width="2.5"/>
-            <path d="M6 16 L14 24 L26 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span class="logo-text">BrasiliaTwT</span>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="header" role="banner">
+    <div class="header-wrap">
+      <div class="logo-block">
+        <svg class="logo-mark" viewBox="0 0 120 40" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="118" height="38" stroke="currentColor" stroke-width="4" fill="none"/>
+          <path d="M18 32 L42 4 L102 32" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="60" cy="19" r="4" fill="currentColor"/>
+        </svg>
+        <div class="logo-text-row">
+          <span class="logo-main glitch" data-t="BRASILIA">BRASILIA</span>
+          <span class="logo-main glitch" data-t="TWT">TWT</span>
         </div>
-        <nav class="header-nav" aria-label="Navegação rápida">
-          <a href="#visual" class="nav-link">Visual</a>
-          <a href="#estrategia" class="nav-link">Estratégia</a>
-          <a href="#tech" class="nav-link">Tech</a>
-          <a href="#juridico" class="nav-link">Jurídico</a>
-        </nav>
+        <span class="logo-sub glitch" data-t="TRACKER">TRACKER</span>
       </div>
-      <p class="header-subtitle">Dados direto do <a href="https://github.com/hypexxbr/brasiliaTwT/issues" target="_blank" rel="noopener">GitHub</a> — Feito na raça</p>
+
+      <nav class="nav" role="navigation" aria-label="Categorias">
+        <a href="#visual" class="nav-btn"><span class="glitch" data-t="VISUAL">VISUAL</span></a>
+        <a href="#estrategia" class="nav-btn"><span class="glitch" data-t="ESTRATEGIA">ESTRATEGIA</span></a>
+        <a href="#tech" class="nav-btn"><span class="glitch" data-t="TECH">TECH</span></a>
+        <a href="#juridico" class="nav-btn"><span class="glitch" data-t="JURIDICO">JURIDICO</span></a>
+      </nav>
+
+      <div class="status-row">
+        <span class="blink-dot" aria-hidden="true"></span>
+        <span id="status" class="glitch mono" data-t="CARREGANDO">CARREGANDO</span>
+        <span class="divider" aria-hidden="true">/</span>
+        <span id="sync" class="mono">—</span>
+      </div>
     </div>
+    <div class="header-tear" aria-hidden="true"></div>
   </header>
 
-  <main class="site-main">
-    <section class="hero">
-      <div class="container">
-        <h1 class="hero-title">Onde a gente <span class="accent">tá</span></h1>
-        <p class="hero-desc">28 issues abertas. 4 frentes. Zero budget. Atualizado em tempo real.</p>
-        <div class="hero-meta" id="last-updated">
-          <span class="loading">Sincronizando...</span>
+  <main class="main" role="main">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-noise" aria-hidden="true"></div>
+      <div class="hero-corrupt" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1 id="hero-title" class="hero-title">
+          <span class="title-line"><span class="glitch" data-t="ONDE">ONDE</span> <span class="glitch" data-t="A">A</span></span>
+          <span class="title-line"><span class="glitch accent" data-t="GENTE">GENTE</span> <span class="glitch" data-t="TA">TA</span></span>
+        </h1>
+
+        <p class="hero-tagline">
+          <span class="glitch" data-t="28">28</span> <span class="glitch" data-t="ISSUES">ISSUES</span> <span class="glitch accent" data-t="ABERTAS">ABERTAS</span>
+          <br>
+          <span class="glitch" data-t="4">4</span> <span class="glitch" data-t="FRENTES">FRENTES</span>
+          <br>
+          <span class="glitch" data-t="ZERO">ZERO</span> <span class="glitch accent" data-t="BUDGET">BUDGET</span>
+          <br>
+          <span class="glitch" data-t="TEMPO">TEMPO</span> <span class="glitch accent" data-t="REAL">REAL</span>
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat"><span id="count-visual" class="glitch">0</span>/10</div>
+          <div class="stat"><span id="count-estrategia" class="glitch">0</span>/5</div>
+          <div class="stat"><span id="count-tech" class="glitch">0</span>/5</div>
+          <div class="stat"><span id="count-juridico" class="glitch">0</span>/9</div>
         </div>
       </div>
+
+      <div class="tape t1" aria-hidden="true"></div>
+      <div class="tape t2" aria-hidden="true"></div>
+      <div class="tape t3" aria-hidden="true"></div>
+      <div class="tape t4" aria-hidden="true"></div>
     </section>
 
-    <section id="overview" class="section overview" aria-labelledby="overview-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="overview-title">Visão geral</h2>
-          <a href="https://github.com/hypexxbr/brasiliaTwT/issues" target="_blank" rel="noopener" class="github-link" aria-label="Ver todas as issues no GitHub">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-            Ver no GitHub
-          </a>
-        </header>
-        <div class="categories-grid" id="categories-grid">
-          <!-- Preenchido via JS -->
-        </div>
+    <section id="visual" class="cat-section" data-cat="visual">
+      <div class="cat-header">
+        <div class="staple s1" aria-hidden="true"></div>
+        <h2 class="cat-title"><span class="cat-tag glitch" data-t="VISUAL">VISUAL</span> REQUISITOS</h2>
+        <span id="visual-count" class="cat-count glitch" data-t="0/10">0/10</span>
+        <div class="staple s2" aria-hidden="true"></div>
       </div>
+      <div class="issues" id="issues-visual" role="feed">
+        <div class="loading glitch mono" data-t="BUSCANDO">BUSCANDO</div>
+      </div>
+      <div class="page-edge" aria-hidden="true"></div>
     </section>
 
-    <section id="visual" class="section category-detail" aria-labelledby="visual-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="visual-title"><span class="category-tag" style="color: var(--accent-deep); border-color: currentColor;">Visual</span> Requisitos Visuais</h2>
-        </header>
-        <div class="issues-list" id="issues-visual">
-          <div class="loading-state">Carregando issues...</div>
-        </div>
+    <section id="estrategia" class="cat-section" data-cat="estrategia">
+      <div class="cat-header">
+        <div class="staple s1" aria-hidden="true"></div>
+        <h2 class="cat-title"><span class="cat-tag glitch" data-t="ESTRATEGIA">ESTRATEGIA</span></h2>
+        <span id="estrategia-count" class="cat-count glitch" data-t="0/5">0/5</span>
+        <div class="staple s2" aria-hidden="true"></div>
       </div>
+      <div class="issues" id="issues-estrategia" role="feed">
+        <div class="loading glitch mono" data-t="BUSCANDO">BUSCANDO</div>
+      </div>
+      <div class="page-edge" aria-hidden="true"></div>
     </section>
 
-    <section id="estrategia" class="section category-detail" aria-labelledby="estrategia-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="estrategia-title"><span class="category-tag" style="color: var(--accent); border-color: currentColor;">Estratégia</span> Estratégia</h2>
-        </header>
-        <div class="issues-list" id="issues-estrategia">
-          <div class="loading-state">Carregando issues...</div>
-        </div>
+    <section id="tech" class="cat-section" data-cat="tech">
+      <div class="cat-header">
+        <div class="staple s1" aria-hidden="true"></div>
+        <h2 class="cat-title"><span class="cat-tag glitch" data-t="TECH">TECH</span> TECNOLOGIA</h2>
+        <span id="tech-count" class="cat-count glitch" data-t="0/5">0/5</span>
+        <div class="staple s2" aria-hidden="true"></div>
       </div>
+      <div class="issues" id="issues-tech" role="feed">
+        <div class="loading glitch mono" data-t="BUSCANDO">BUSCANDO</div>
+      </div>
+      <div class="page-edge" aria-hidden="true"></div>
     </section>
 
-    <section id="tech" class="section category-detail" aria-labelledby="tech-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="tech-title"><span class="category-tag" style="color: var(--accent-darker); border-color: currentColor;">Tech</span> Tecnologia</h2>
-        </header>
-        <div class="issues-list" id="issues-tech">
-          <div class="loading-state">Carregando issues...</div>
-        </div>
+    <section id="juridico" class="cat-section" data-cat="juridico">
+      <div class="cat-header">
+        <div class="staple s1" aria-hidden="true"></div>
+        <h2 class="cat-title"><span class="cat-tag glitch" data-t="JURIDICO">JURIDICO</span> & ETICA</h2>
+        <span id="juridico-count" class="cat-count glitch" data-t="0/9">0/9</span>
+        <div class="staple s2" aria-hidden="true"></div>
       </div>
+      <div class="issues" id="issues-juridico" role="feed">
+        <div class="loading glitch mono" data-t="BUSCANDO">BUSCANDO</div>
+      </div>
+      <div class="page-edge" aria-hidden="true"></div>
     </section>
 
-    <section id="juridico" class="section category-detail" aria-labelledby="juridico-title">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="juridico-title"><span class="category-tag" style="color: var(--border-bright); border-color: currentColor;">Jurídico</span> Jurídico & Ética</h2>
-        </header>
-        <div class="issues-list" id="issues-juridico">
-          <div class="loading-state">Carregando issues...</div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p class="footer-text">Feito na raça pelo time BrasiliaTwT</p>
-      <p class="footer-links">
-        <a href="https://github.com/hypexxbr/brasiliaTwT" target="_blank" rel="noopener">Repositório</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://github.com/hypexxbr/brasiliaTwT/issues/new" target="_blank" rel="noopener">Reporta bug / Sugere</a>
-        <span aria-hidden="true">·</span>
-        <span id="commit-hash">—</span>
-      </p>
+  <footer class="footer" role="contentinfo">
+    <div class="footer-tear" aria-hidden="true"></div>
+    <p class="footer-main glitch" data-t="FEITO NA RACA">FEITO NA RACA</p>
+    <p class="footer-sub glitch" data-t="BRASILIA TWT">BRASILIA TWT</p>
+    <div class="footer-links">
+      <a href="https://github.com/hypexxbr/brasiliaTwT" target="_blank" rel="noopener" class="glitch mono" data-t="REPO">REPO</a>
+      <span class="div" aria-hidden="true">|</span>
+      <a href="https://github.com/hypexxbr/brasiliaTwT/issues/new" target="_blank" rel="noopener" class="glitch mono" data-t="REPORTAR BUG">REPORTAR BUG</a>
+      <span class="div" aria-hidden="true">|</span>
+      <a href="https://github.com/hypexxbr/brasiliaTwT/issues" target="_blank" rel="noopener" class="glitch mono" data-t="ISSUES">ISSUES</a>
     </div>
+    <p class="footer-disclaimer mono">HTML + CSS + JS PURO. SEM BUILD. SEM FRAMEWORK. DIY OR DIE.</p>
+    <div class="footer-tear" aria-hidden="true"></div>
   </footer>
+
+  <div class="screen-flash" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>
-</html><!-- deploy trigger Sun Nov 29 16:35:15     2026 -->
+</html>
