@@ -36,17 +36,6 @@ brasiliaTwT/
     └── .gitkeep
 ```
 
----
-
-## 🔄 Como Usar
-
-- Marque `[x]` nos checkboxes conforme itens forem concluídos
-- Atualize a coluna "Status" e "Progresso" na tabela acima
-- Adicione notas, referências ou links nos arquivos de cada categoria
-- Commit frequente para manter histórico de decisões
-
----
-
 ## 📱 Redes Sociais
 
 - **TikTok**: @BrasiliaTwT
