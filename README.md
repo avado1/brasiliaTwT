@@ -25,7 +25,7 @@ Repositório de referência para acompanhar o estado atual de cada objetivo do p
 
 ## 🌐 Site de Acompanhamento (Punk Edition)
 
-**Live:** *** (GitHub Pages — servido de `/docs`)
+[Abrir o site de acompanhamento](https://hypexxbr.github.io/brasiliaTwT/) (GitHub Pages — servido de `/docs`)
 
 Site brutalista feito na raça — HTML/CSS/JS vanilla, sem build, sem dependências.
 
