@@ -142,18 +142,14 @@ a:hover { text-decoration: underline; }
    BG LAYERS
    ========================================================================== */
 .bg-noise {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18;
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: noise-shift 0.2s steps(8) infinite;
 }
-@keyframes noise-shift { 0% { transform: translate(0,0); } 100% { transform: translate(4px,4px); } }
 
 .scanlines {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.08;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
   background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
-  animation: scan-move 8s linear infinite;
 }
-@keyframes scan-move { 0% { background-position: 0 0; } 100% { background-position: 0 100vh; } }
 
 .vignette {
   position: fixed; inset: 0; z-index: 2; pointer-events: none;
@@ -161,17 +157,9 @@ a:hover { text-decoration: underline; }
 }
 
 .hero-noise {
-  position: absolute; inset: -20%; z-index: 0; pointer-events: none; opacity: 0.25;
+  position: absolute; inset: -20%; z-index: 0; pointer-events: none; opacity: 0.15;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: noise-shift 0.15s steps(12) infinite;
 }
-
-.hero-corrupt {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.03;
-  background: repeating-linear-gradient(90deg, transparent, transparent 98%, var(--accent) 98.5%, transparent 99%);
-  animation: corrupt-shift 0.3s steps(20) infinite;
-}
-@keyframes corrupt-shift { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 
 /* ==========================================================================
    HEADER
@@ -200,9 +188,7 @@ a:hover { text-decoration: underline; }
   width: 72px; height: 72px;
   color: var(--accent);
   filter: drop-shadow(0 0 12px var(--accent)) drop-shadow(0 0 24px var(--accent-deep));
-  animation: logo-pulse 4s ease-in-out infinite;
 }
-@keyframes logo-pulse { 0%,100% { filter: drop-shadow(0 0 12px var(--accent)) drop-shadow(0 0 24px var(--accent-deep)); } 50% { filter: drop-shadow(0 0 20px var(--warn)) drop-shadow(0 0 40px var(--accent)); } }
 
 .logo-text-row { display: flex; flex-direction: column; line-height: 0.85; margin-top: -8px; }
 .logo-main {
@@ -257,19 +243,17 @@ a:hover { text-decoration: underline; }
 .blink-dot {
   width: 8px; height: 8px; border-radius: 0;
   background: var(--accent);
-  animation: blink 1s steps(1) infinite;
+  animation: blink 4s ease-in-out infinite;
   box-shadow: 0 0 8px var(--accent), 0 0 16px var(--accent);
 }
-@keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes blink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 .divider { color: var(--border); }
 
 .header-tear {
   position: absolute; bottom: -3px; left: 0; right: 0; height: 8px; z-index: -1;
   background: repeating-linear-gradient(90deg, var(--bg) 0%, var(--bg) 8%, var(--border) 8%, var(--border) 10%, var(--bg) 10%, var(--bg) 18%, var(--accent) 18%, var(--accent) 19%, var(--bg) 19%);
   background-size: 200% 100%;
-  animation: tear-shift 2s linear infinite;
 }
-@keyframes tear-shift { 0% { background-position: 0 0; } 100% { background-position: -200% 0; } }
 
 /* ==========================================================================
    HERO
@@ -377,16 +361,8 @@ a:hover { text-decoration: underline; }
   border-radius: 0;
   background: var(--bg);
   clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%);
-  animation: staple-glitch 3s infinite;
 }
 .staple.s2 { transform: rotate(180deg); }
-@keyframes staple-glitch {
-  0%, 90%, 100% { border-color: var(--accent-deep); }
-  92% { border-color: var(--warn); transform: translateX(-1px); }
-  94% { border-color: var(--accent); transform: translateX(1px); }
-  96% { border-color: var(--warn); transform: translateX(-1px); }
-  98% { border-color: var(--accent-deep); transform: translateX(0); }
-}
 
 .cat-title {
   margin: 0;
@@ -422,7 +398,6 @@ a:hover { text-decoration: underline; }
   position: absolute; bottom: -2px; left: 0; right: 0; height: 6px;
   background: repeating-linear-gradient(90deg, var(--bg) 0%, var(--bg) 12%, var(--border) 12%, var(--border) 14%, var(--accent) 14%, var(--accent) 15%, var(--bg) 15%);
   background-size: 300% 100%;
-  animation: tear-shift 3s linear infinite;
 }
 
 /* ==========================================================================
@@ -495,7 +470,7 @@ a:hover { text-decoration: underline; }
   font-family: var(--font-mono); font-size: clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem);
   text-transform: uppercase; letter-spacing: 0.08em;
 }
-.loading { color: var(--accent); animation: loading-pulse 1.5s ease-in-out infinite; }
+.loading { color: var(--accent); animation: loading-pulse 3s ease-in-out infinite; }
 @keyframes loading-pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
 .error-state { color: var(--warn); }
 .empty-state { color: var(--fg-muted); }
@@ -516,10 +491,9 @@ a:hover { text-decoration: underline; }
   position: absolute; left: 0; right: 0; height: 6px;
   background: repeating-linear-gradient(90deg, var(--bg) 0%, var(--bg) 10%, var(--accent) 10%, var(--accent) 11%, var(--border) 11%, var(--border) 13%, var(--bg) 13%);
   background-size: 200% 100%;
-  animation: tear-shift 2.5s linear infinite;
 }
 .footer-tear.top { top: -3px; }
-.footer-tear.bottom { bottom: -3px; animation-direction: reverse; }
+.footer-tear.bottom { bottom: -3px; }
 
 .footer-main {
   margin: 0 0 var(--space-1);
@@ -550,22 +524,6 @@ a:hover { text-decoration: underline; }
   color: var(--fg-muted); letter-spacing: 0.05em;
 }
 
-/* ==========================================================================
-   SCREEN FLASH (random glitch)
-   ========================================================================== */
-.screen-flash {
-  position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0;
-  background: var(--accent);
-  mix-blend-mode: difference;
-  animation: screen-flash 8s infinite;
-}
-@keyframes screen-flash {
-  0%, 99.2%, 100% { opacity: 0; }
-  99.3% { opacity: 0.15; }
-  99.4% { opacity: 0; }
-  99.5% { opacity: 0.08; }
-  99.6% { opacity: 0; }
-}
 
 /* ==========================================================================
    SCROLLBAR
@@ -610,7 +568,7 @@ a:hover { text-decoration: underline; }
    PRINT
    ========================================================================== */
 @media print {
-  .header, .footer, .tape, .bg-noise, .scanlines, .vignette, .hero-noise, .hero-corrupt, .screen-flash, .staple, .page-edge, .header-tear, .footer-tear { display: none !important; }
+  .header, .footer, .tape, .bg-noise, .scanlines, .vignette, .hero-noise, .staple, .page-edge, .header-tear, .footer-tear { display: none !important; }
   body { background: #fff; color: #000; }
   .hero-title { color: #000; text-shadow: none; }
   .logo-main { color: #000; text-shadow: none; }
