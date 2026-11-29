@@ -25,7 +25,7 @@ Repositório de referência para acompanhar o estado atual de cada objetivo do p
 
 ## 🌐 Site de Acompanhamento (Punk Edition)
 
-**Live:** https://hypexxbr.github.io/brasiliaTwT/ (GitHub Pages — servido de `/docs`)
+**Live:** *** (GitHub Pages — servido de `/docs`)
 
 Site brutalista feito na raça — HTML/CSS/JS vanilla, sem build, sem dependências.
 
@@ -36,14 +36,6 @@ Site brutalista feito na raça — HTML/CSS/JS vanilla, sem build, sem dependên
 - **Acessibilidade AAA** — contraste, focus visible neon, reduced motion, print styles
 - **Tipografia:** Space Grotesk + Anton + JetBrains Mono
 - **Paleta:** Void `#040607` / Ghost `#E3D9FC` / Shock `#BF40FA` / Deep `#4928C2` / Darker `#5B2A62`
-
-### Rodar local
-```bash
-cd docs
-npx serve .          # http://localhost:3000
-# ou
-python -m http.server 8080
-```
 
 ---
 
