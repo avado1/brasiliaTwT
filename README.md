@@ -25,7 +25,7 @@ Repositório de referência para acompanhar o estado atual de cada objetivo do p
 
 ## 🌐 Site de Acompanhamento (Punk Edition)
 
-**Live:** https://hypexxbr.github.io/brasiliaTwT/site/ (GitHub Pages)
+**Live:** https://hypexxbr.github.io/brasiliaTwT/ (GitHub Pages — servido de `/docs`)
 
 Site brutalista feito na raça — HTML/CSS/JS vanilla, sem build, sem dependências.
 
@@ -39,7 +39,7 @@ Site brutalista feito na raça — HTML/CSS/JS vanilla, sem build, sem dependên
 
 ### Rodar local
 ```bash
-cd site
+cd docs
 npx serve .          # http://localhost:3000
 # ou
 python -m http.server 8080
@@ -76,7 +76,7 @@ brasiliaTwT/
 ├── .claude/
 │   └── skills/
 │       └── frontend-design.md  # Design system punk (source of truth)
-├── site/                     # Site de acompanhamento (punk edition)
+├── docs/                     # Site de acompanhamento (punk edition) — GitHub Pages
 │   ├── index.html
 │   ├── style.css
 │   └── app.js
