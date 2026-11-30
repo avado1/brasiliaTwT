@@ -2,7 +2,7 @@
 
 Workflow de agendamento, publicação cruzada, relatórios e radar de trends para TikTok, Instagram e X.
 
-**Estado em 30/11/2026:** 2FA ativo em todas as redes, conta e marca criadas no Metricool, conector do Metricool ligado ao Claude. Falta conectar as redes à marca no Metricool.
+**Estado em 30/11/2026:** 2FA ativo em todas as redes, conta e marca criadas no Metricool, conector do Metricool ligado ao Claude. Facebook e Instagram conectados ao Metricool; TikTok (conta pessoal) a confirmar; X não conectado.
 
 > **Regra de ouro:** este repositório é **público**. Nada de senhas, tokens, códigos de recuperação, emails de login ou listas de quem tem acesso aqui. Isso tudo fica no **Bitwarden**.
 
@@ -15,13 +15,14 @@ Workflow de agendamento, publicação cruzada, relatórios e radar de trends par
 | Criar conta no Metricool | ✅ Feito (30/11) | Antonio | Conferir se o 2FA da conta Metricool está ativo; credencial no Bitwarden, coleção "Automação" |
 | 2FA em todas as redes (TikTok, Instagram, X, Meta Business Suite) | ✅ Feito (30/11) | Antonio | |
 | Conector do Metricool no Claude | ✅ Feito (30/11) | Antonio | Permite ao Claude ler a marca e criar rascunhos (ver seção abaixo) |
-| Conectar Instagram (via Meta Business Suite) | ☐ Pendente | | Marca criada, mas nenhuma rede conectada ainda (conferido em 30/11). Conexão por OAuth |
+| Conectar Facebook + Instagram | ✅ Feito (30/11) | Antonio | Pelo perfil do Facebook que administra a Página; Instagram vinculado a essa Página |
 | Conectar X | ☐ Pendente | | Conexão por OAuth |
-| Conectar TikTok | ☐ Pendente | | Desbloqueado: 2FA ativo desde 30/11. Conexão por OAuth |
+| Conectar TikTok | ⚠️ A confirmar | Antonio | Conta pessoal conectada em 30/11; conta empresarial dá estatísticas completas |
 | Configurar fluxo de aprovação | ☐ Pendente | | Rascunho → revisão → agendado |
 | Ativar relatório semanal por email | ☐ Pendente | | Toda segunda |
 | Radar de trends (GitHub Action) | ✅ No repo | | Roda toda segunda, ver seção abaixo |
-| Pautas do radar viram rascunhos no Metricool | ☐ Pendente | | Depende das redes conectadas, ver seção "Do radar ao Metricool" |
+| Pautas do radar viram rascunhos no Metricool | ✅ Testado (30/11) | Claude | 3 rascunhos de Facebook criados a partir do radar |
+| Ativar Issues no repositório | ☐ Pendente | Antonio | Settings → General → Features → Issues. Sem isso o radar não abre a issue (o relatório fica no resumo da execução) |
 
 ---
 
@@ -80,6 +81,7 @@ Arquivos: [`scripts/radar_trends.py`](./scripts/radar_trends.py) e [`.github/wor
 - **Uso:** levar a issue para a reunião de pauta, escolher 1–3 pautas e passar para o calendário no Metricool.
 - **Segurança:** usa só RSS público e o `GITHUB_TOKEN` temporário que o GitHub gera em cada execução. Nenhum secret precisa ser cadastrado.
 - **Site de acompanhamento:** as issues `radar-trends` não entram na contagem de progresso do site (`docs/app.js` as ignora).
+- **Sem Issues:** se as Issues do repositório estiverem desativadas, a execução não falha; o relatório fica no resumo e no artifact `radar-trends` da execução.
 - **Rodar localmente:** `python3 scripts/radar_trends.py` (só precisa de Python 3, sem dependências).
 - **Atenção:** o GitHub pausa agendamentos depois de 60 dias sem atividade no repositório. Se o radar parar, reative em Actions.
 
