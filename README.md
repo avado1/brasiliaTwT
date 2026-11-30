@@ -12,6 +12,7 @@ Repositório de referência para acompanhar o estado atual de cada objetivo do p
 | [Estratégia](./strategy.md) | 🟡 Em andamento | 0/5 |
 | [Tecnologia](./technology.md) | 🟡 Em andamento | 0/5 |
 | [Jurídico & Ética](./legal-ethics.md) | ⚪ Não iniciado | 0/3 |
+| [Automação](./automacao.md) | 🟡 Em andamento | 0/7 |
 
 ---
 
@@ -65,6 +66,12 @@ brasiliaTwT/
 ├── strategy.md               # Checklist de estratégia
 ├── technology.md             # Checklist de tecnologia
 ├── legal-ethics.md           # Checklist jurídico e ética
+├── automacao.md              # Workflow de automação das redes sociais
+├── scripts/
+│   └── radar_trends.py       # Gera o radar de trends semanal
+├── .github/
+│   └── workflows/
+│       └── radar-trends.yml  # Action semanal que abre a issue do radar
 ├── .claude/
 │   └── skills/
 │       └── frontend-design.md  # Design system punk (source of truth)

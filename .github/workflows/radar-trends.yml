@@ -1,0 +1,62 @@
+# Radar de trends semanal: toda segunda às 9h (horário de Brasília) abre uma
+# issue com assuntos em alta e notícias sobre Brasília/DF.
+#
+# Segurança: usa só fontes públicas (RSS do Google Trends e do Google News) e o
+# GITHUB_TOKEN que o próprio GitHub gera para cada execução. Nenhum secret,
+# senha ou token de rede social é necessário ou guardado aqui.
+name: Radar de trends
+
+on:
+  schedule:
+    - cron: "0 12 * * 1" # segunda, 12:00 UTC = 9:00 em Brasília
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+  pull_request:
+    paths:
+      - "scripts/radar_trends.py"
+      - ".github/workflows/radar-trends.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-trends-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Gerar relatório
+        run: python3 -I scripts/radar_trends.py --output radar.md
+
+      - name: Mostrar relatório no resumo da execução
+        run: cat radar.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Em PRs o relatório só aparece no resumo (teste); a issue é aberta
+      # apenas na execução agendada ou manual.
+      - name: Abrir issue da semana
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create radar-trends --color 5B2A62 \
+            --description "Relatório semanal automático de trends" 2>/dev/null || true
+
+          # Fecha radares anteriores que ficaram abertos, para não acumular.
+          for number in $(gh issue list --label radar-trends --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "Substituída pelo radar desta semana."
+          done
+
+          gh issue create \
+            --title "Radar de trends — semana de $(TZ=America/Sao_Paulo date +%d/%m/%Y)" \
+            --label radar-trends \
+            --body-file radar.md
