@@ -2,6 +2,8 @@
 
 Workflow de agendamento, publicação cruzada, relatórios e radar de trends para TikTok, Instagram e X.
 
+**Estado em 30/11/2026:** 2FA ativo em todas as redes, conta e marca criadas no Metricool, conector do Metricool ligado ao Claude. Falta conectar as redes à marca no Metricool.
+
 > **Regra de ouro:** este repositório é **público**. Nada de senhas, tokens, códigos de recuperação, emails de login ou listas de quem tem acesso aqui. Isso tudo fica no **Bitwarden**.
 
 ---
@@ -10,13 +12,16 @@ Workflow de agendamento, publicação cruzada, relatórios e radar de trends par
 
 | Item | Status | Responsável | Notas |
 |------|--------|-------------|-------|
-| Criar conta no Metricool com 2FA | ☐ Pendente | | Credencial no Bitwarden, coleção "Automação" |
-| Conectar Instagram (via Meta Business Suite) | ☐ Pendente | | Conexão por OAuth, sem senha na ferramenta |
+| Criar conta no Metricool | ✅ Feito (30/11) | Antonio | Conferir se o 2FA da conta Metricool está ativo; credencial no Bitwarden, coleção "Automação" |
+| 2FA em todas as redes (TikTok, Instagram, X, Meta Business Suite) | ✅ Feito (30/11) | Antonio | |
+| Conector do Metricool no Claude | ✅ Feito (30/11) | Antonio | Permite ao Claude ler a marca e criar rascunhos (ver seção abaixo) |
+| Conectar Instagram (via Meta Business Suite) | ☐ Pendente | | Marca criada, mas nenhuma rede conectada ainda (conferido em 30/11). Conexão por OAuth |
 | Conectar X | ☐ Pendente | | Conexão por OAuth |
-| Conectar TikTok | ⛔ Bloqueado | | **Só depois do 2FA do TikTok ativo** |
+| Conectar TikTok | ☐ Pendente | | Desbloqueado: 2FA ativo desde 30/11. Conexão por OAuth |
 | Configurar fluxo de aprovação | ☐ Pendente | | Rascunho → revisão → agendado |
 | Ativar relatório semanal por email | ☐ Pendente | | Toda segunda |
-| Radar de trends (GitHub Action) | ☐ Pendente | | Já no repo, ver seção abaixo |
+| Radar de trends (GitHub Action) | ✅ No repo | | Roda toda segunda, ver seção abaixo |
+| Pautas do radar viram rascunhos no Metricool | ☐ Pendente | | Depende das redes conectadas, ver seção "Do radar ao Metricool" |
 
 ---
 
@@ -35,9 +40,9 @@ Workflow de agendamento, publicação cruzada, relatórios e radar de trends par
 
 | Fase | O que entra | Código? |
 |------|-------------|---------|
-| 1 | Metricool + Instagram + X, calendário, aprovação, relatório semanal | Não |
-| 2 | TikTok, **somente depois do 2FA ativo** | Não |
-| 3 | Radar de trends semanal | Sim (já incluído: `scripts/radar_trends.py`) |
+| 1 | Metricool + Instagram + X + TikTok, calendário, aprovação, relatório semanal | Não |
+| 2 | Radar de trends semanal | Sim (já incluído: `scripts/radar_trends.py`) |
+| 3 | Pautas do radar viram rascunhos no Metricool, revisados por uma pessoa | Não (Claude + conector) |
 
 ---
 
@@ -53,9 +58,10 @@ Workflow de agendamento, publicação cruzada, relatórios e radar de trends par
 3. **Conectar as redes** (sempre pelo botão "Conectar" de cada rede, que abre o login oficial dela)
    - **Instagram:** precisa ser conta profissional ligada a uma Página no Meta Business Suite. Conecte pelo login do Facebook/Meta.
    - **X:** conecte pelo login do X e autorize o app.
-   - **TikTok:** ⛔ não conecte ainda (veja o aviso abaixo).
+   - **TikTok:** conecte pelo login do TikTok (o 2FA vai pedir o código). Prefira conta Business/Creator para liberar agendamento automático de vídeo.
 4. **Fluxo de aprovação**
    - Ative a aprovação de posts: o editor salva como rascunho/pendente, o aprovador revisa e agenda.
+   - Observação: o fluxo de "enviar para revisão" com revisores do Metricool depende de plano com gestão de equipe. No plano gratuito, use rascunhos: ninguém agenda um rascunho sem abrir e revisar.
    - Combine um prazo (ex.: posts da semana aprovados até sexta).
 5. **Calendário**
    - Use os pilares da [linha editorial](./strategy.md): DF & Entorno, Política Local, Eventos & Cultura.
@@ -79,6 +85,25 @@ Arquivos: [`scripts/radar_trends.py`](./scripts/radar_trends.py) e [`.github/wor
 
 ---
 
+## 🤖 Do radar ao Metricool (rascunhos com o Claude)
+
+O conector do Metricool no Claude permite transformar as pautas do radar em **rascunhos** no calendário. Rascunho não é publicado nem agendado: só vira post quando uma pessoa abre, revisa e agenda no Metricool.
+
+| Passo | Quem | Onde |
+|-------|------|------|
+| 1. Radar abre a issue da semana (segunda, 9h) | GitHub Actions | Issues `radar-trends` |
+| 2. Ler a issue e escolher 1–3 pautas dentro dos pilares | Claude (ou a equipe) | Projeto no Claude |
+| 3. Criar um rascunho por pauta, texto adaptado por rede, no melhor horário da rede | Claude, via conector | Metricool → Planejamento |
+| 4. Revisar, ajustar, colocar a mídia e agendar | Pessoa da equipe | Metricool |
+
+**Regras:**
+- O Claude só cria rascunhos. Nunca agenda nem publica sem aprovação de uma pessoa.
+- Instagram e TikTok exigem imagem ou vídeo; o rascunho vai com o texto e a sugestão de mídia, e a mídia entra na revisão.
+- Pautas de política local passam por checagem de fato antes de agendar (ver [legal-ethics.md](./legal-ethics.md)).
+- O conector é autorizado na conta do Claude de quem o conectou, não fica neste repositório. Para revogar: desconectar o Metricool nas configurações de conectores do Claude.
+
+---
+
 ## 🔐 Segurança
 
 | Regra | Por quê |
@@ -91,7 +116,7 @@ Arquivos: [`scripts/radar_trends.py`](./scripts/radar_trends.py) e [`.github/wor
 | Revisão trimestral dos apps conectados | Remove acessos esquecidos |
 
 **Se a ferramenta for comprometida:**
-1. Revogar o acesso dela em cada rede (Instagram/Meta: Configurações → Apps e sites; X: Configurações → Segurança → Apps conectados; TikTok: Configurações → Segurança → Apps).
+1. Revogar o acesso dela em cada rede (Instagram/Meta: Configurações → Apps e sites; X: Configurações → Segurança → Apps conectados; TikTok: Configurações → Segurança → Apps; e o conector do Metricool no Claude).
 2. Trocar a senha e o 2FA do login da ferramenta (atualizar no Bitwarden).
 3. Conferir posts agendados e publicados nas últimas horas.
 
@@ -102,10 +127,6 @@ Arquivos: [`scripts/radar_trends.py`](./scripts/radar_trends.py) e [`.github/wor
 |  |  |  |  |
 
 ---
-
-## ⚠️ TikTok sem 2FA
-
-O TikTok é a única conta ainda sem 2FA. **Não conecte o TikTok a nenhuma ferramenta até o 2FA estar ativo.** Um app conectado é mais uma porta de entrada, e uma conta sem 2FA é a mais fácil de ser tomada. Até lá, os posts do TikTok podem ser planejados no calendário e publicados à mão.
 
 ---
 
