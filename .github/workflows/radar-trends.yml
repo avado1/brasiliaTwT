@@ -38,7 +38,17 @@ jobs:
         run: python3 -I scripts/radar_trends.py --output radar.md
 
       - name: Mostrar relatório no resumo da execução
-        run: cat radar.md >> "$GITHUB_STEP_SUMMARY"
+        run: tee -a "$GITHUB_STEP_SUMMARY" < radar.md
+
+      # Guarda o relatório como arquivo da execução (fica 30 dias). Permite ler
+      # o radar mesmo se as Issues do repositório estiverem desativadas, e é a
+      # fonte usada para criar rascunhos no Metricool.
+      - name: Guardar relatório
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-trends
+          path: radar.md
+          retention-days: 30
 
       # Em PRs o relatório só aparece no resumo (teste); a issue é aberta
       # apenas na execução agendada ou manual.
@@ -48,6 +58,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # Se as Issues estiverem desativadas no repositório, não falha: o
+          # relatório continua no resumo, no log e no artifact desta execução.
+          if [ "$(gh api "repos/$GH_REPO" --jq .has_issues)" != "true" ]; then
+            echo "::warning::Issues desativadas no repositório. Ative em Settings → General → Features → Issues. O relatório está no resumo e no artifact desta execução."
+            exit 0
+          fi
+
           gh label create radar-trends --color 5B2A62 \
             --description "Relatório semanal automático de trends" 2>/dev/null || true
 
