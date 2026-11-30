@@ -80,7 +80,14 @@ async function fetchIssues() {
     }
 
     const batch = await response.json();
-    issues.push(...batch.filter((item) => !item.pull_request));
+    issues.push(
+      ...batch.filter(
+        (item) =>
+          !item.pull_request &&
+          // Issues do radar de trends são relatórios semanais, não tarefas do projeto.
+          !item.labels.some((label) => label.name.toLowerCase() === "radar-trends"),
+      ),
+    );
 
     if (batch.length < 100) {
       break;
